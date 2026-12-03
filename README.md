@@ -27,7 +27,9 @@ offline test harness, and the post-call dashboard replay.
 
 The app is deployed on Render's free plan, so it may take 30–60 seconds to wake
 after inactivity. The SQLite call log is ephemeral and resets on restart; attach
-a persistent disk or use an external database if you need long-term history.
+a persistent disk or use an external database if you need long-term history. The
+deployed dashboard starts empty — place a browser or phone call from it to
+populate the call log.
 
 ---
 

@@ -35,20 +35,20 @@ flowchart LR
         P[Phone / Browser mic]
     end
 
-    subgraph Bolna["Bolna (voice orchestration)"]
+    subgraph Bolna[Bolna voice orchestration]
         STT[Deepgram nova-3 STT]
         LLM[OpenAI gpt-4o-mini + system prompt]
         TTS[Sarvam bulbul:v3 TTS - priya]
     end
 
-    subgraph App["FastAPI control plane"]
+    subgraph App[FastAPI control plane]
         API[app/main.py]
         DASH[dashboard.html]
         STUDIO[studio.html]
         BOLNA[app/bolna.py]
     end
 
-    subgraph Engine["Deterministic engine"]
+    subgraph Engine[Deterministic engine]
         SLOTS[slots.py]
         ELIG[eligibility.py]
         PARSE[parsing.py]

@@ -166,8 +166,8 @@ that mattered (identity-first welcome and the occupation/income split).
 | 10 | English | STT errors ("thirty inch", "sixty legs", "salil") handled with clarification | Edge/STT evidence |
 
 Recordings are Bolna-hosted public MP3 URLs
-(`telephony_data.recording_url`). Transcripts are stored in the dashboard and
-can be shared through the public dashboard link.
+(`telephony_data.recording_url`). Transcripts are stored in the dashboard and in
+the Bolna call record.
 
 ---
 
