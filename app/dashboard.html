@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Aangan Capital — LAP Call Operations</title>
+<style>
+  :root{
+    --bg:#0b1020; --panel:#141b30; --panel2:#1b2440; --line:#26314f;
+    --text:#e8ecf6; --muted:#93a0bd; --brand:#5b8cff; --brand2:#7c5cff;
+    --ok:#31c48d; --warn:#f6b73c; --bad:#f26d6d; --info:#5bc4f0; --gray:#8b97b5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+       background:radial-gradient(1200px 600px at 85% -10%,#1a2450 0%,var(--bg) 55%);
+       color:var(--text);min-height:100vh}
+  a{color:inherit;text-decoration:none}
+  header{padding:14px 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;
+         gap:14px;background:rgba(10,15,30,.7);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20}
+  .logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--brand),var(--brand2));
+        display:grid;place-items:center;font-weight:800}
+  h1{font-size:16px;margin:0;font-weight:700}
+  .sub{font-size:12px;color:var(--muted)}
+  nav{display:flex;gap:4px;margin-left:18px}
+  nav a{font-size:13px;color:var(--muted);padding:7px 11px;border-radius:9px}
+  nav a:hover{color:var(--text);background:var(--panel)}
+  nav a.on{color:var(--text);background:var(--panel2)}
+  .spacer{flex:1}
+  .btn{border:0;border-radius:10px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer;color:#fff;
+       background:linear-gradient(135deg,var(--brand),var(--brand2));transition:.15s}
+  .btn:hover{filter:brightness(1.08)}
+  .btn.ghost{background:#0f1730;border:1px solid var(--line);color:var(--text)}
+  .btn.small{padding:6px 10px;font-size:12px}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  main{max-width:1400px;margin:0 auto;padding:18px 24px 60px}
+  .kpis{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-bottom:16px}
+  @media(max-width:1100px){.kpis{grid-template-columns:repeat(4,1fr)}}
+  @media(max-width:680px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:12px 14px}
+  .kpi .n{font-size:22px;font-weight:800;letter-spacing:.3px}
+  .kpi .l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-top:2px}
+  .kpi.q .n{color:var(--ok)} .kpi.d .n{color:var(--bad)} .kpi.t .n{color:var(--info)}
+  .kpi.c .n{color:var(--gray)} .kpi.w .n{color:var(--warn)}
+  .layout{display:grid;grid-template-columns:390px 1fr;gap:16px;align-items:start}
+  @media(max-width:960px){.layout{grid-template-columns:1fr}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .filters{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:12px;border-bottom:1px solid var(--line);
+           background:var(--panel2)}
+  .filters .full{grid-column:1/-1}
+  input,select{background:#0f1730;border:1px solid var(--line);color:var(--text);border-radius:9px;
+        padding:8px 10px;font-size:12.5px;outline:none;width:100%}
+  input:focus,select:focus{border-color:var(--brand)}
+  .list{max-height:calc(100vh - 300px);overflow-y:auto}
+  .callrow{padding:11px 14px;border-bottom:1px solid var(--line);cursor:pointer;transition:.12s}
+  .callrow:hover{background:#18213b}
+  .callrow.sel{background:#1a2a4d;border-left:3px solid var(--brand)}
+  .cr-top{display:flex;align-items:center;gap:8px}
+  .cr-top b{font-size:13.5px;font-weight:650}
+  .cr-sub{font-size:11.5px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cr-meta{display:flex;justify-content:space-between;font-size:10.5px;color:var(--gray);margin-top:5px}
+  .pill{font-size:9.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;padding:2px 7px;border-radius:20px;
+        background:#222a42;color:var(--muted);white-space:nowrap}
+  .pill.qualified{background:rgba(49,196,141,.16);color:#6ee7b7}
+  .pill.disqualified{background:rgba(242,109,109,.16);color:#fca5a5}
+  .pill.transfer{background:rgba(91,196,240,.16);color:#7dd3fc}
+  .pill.closed{background:rgba(139,151,181,.16);color:#c3cbe0}
+  .pill.in_progress{background:rgba(246,183,60,.16);color:#fcd34d}
+  .badge{font-size:10px;padding:1px 6px;border-radius:6px;background:#0f1730;border:1px solid var(--line);color:var(--muted)}
+  .detail{padding:0}
+  .dhead{padding:16px 18px;border-bottom:1px solid var(--line);background:var(--panel2);
+         display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap}
+  .dhead .who{flex:1;min-width:220px}
+  .dhead h2{margin:0 0 4px;font-size:20px}
+  .dhead .meta{color:var(--muted);font-size:12.5px;line-height:1.5}
+  .actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+  .body{padding:16px 18px;display:flex;flex-direction:column;gap:16px}
+  .banner{border-radius:13px;padding:13px 15px;border:1px solid var(--line);background:#0f1730}
+  .banner .status{font-weight:800;letter-spacing:.5px;text-transform:uppercase;font-size:11px}
+  .banner .msg{color:var(--muted);font-size:13px;margin-top:4px;line-height:1.45}
+  .banner .code{font-size:10.5px;color:var(--gray);margin-top:5px;font-family:ui-monospace,monospace}
+  .b-qualified{border-color:rgba(49,196,141,.5);background:rgba(49,196,141,.09)}
+  .b-disqualified{border-color:rgba(242,109,109,.5);background:rgba(242,109,109,.09)}
+  .b-transfer{border-color:rgba(91,196,240,.5);background:rgba(91,196,240,.09)}
+  .b-closed{border-color:rgba(139,151,181,.5);background:rgba(139,151,181,.08)}
+  .b-negotiation,.b-needs_confirmation,.b-needs_clarification{border-color:rgba(246,183,60,.5);background:rgba(246,183,60,.08)}
+  h3{font-size:11px;text-transform:uppercase;letter-spacing:.9px;color:var(--muted);margin:0 0 10px}
+  .points{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  @media(max-width:700px){.points{grid-template-columns:1fr}}
+  .pt{display:flex;align-items:center;gap:9px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;
+      background:#0f1730;font-size:12.5px}
+  .pt .dot{width:17px;height:17px;border-radius:50%;border:2px solid var(--line);flex:0 0 auto;display:grid;
+           place-items:center;font-size:10px;color:transparent}
+  .pt.done .dot{background:rgba(49,196,141,.18);border-color:var(--ok);color:var(--ok)}
+  .pt .nm{flex:1}
+  .pt .vl{color:var(--muted);font-size:11.5px;text-align:right;max-width:55%}
+  .progress{height:7px;border-radius:99px;background:#0f1730;overflow:hidden;border:1px solid var(--line);margin-top:10px}
+  .progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--ok));transition:.3s}
+  .chat{display:flex;flex-direction:column;gap:9px;max-height:440px;overflow-y:auto;padding:4px}
+  .msg{max-width:82%;padding:9px 12px;border-radius:13px;font-size:13px;line-height:1.45;white-space:pre-wrap}
+  .msg.agent{align-self:flex-start;background:#1e2a49;border:1px solid #2c3c66;border-bottom-left-radius:4px}
+  .msg.customer{align-self:flex-end;background:linear-gradient(135deg,#3f6bd6,#6a4fd8);border-bottom-right-radius:4px}
+  .msg.system{align-self:center;background:#0f1730;border:1px dashed var(--line);color:var(--muted);font-size:11.5px}
+  .metaGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  @media(max-width:700px){.metaGrid{grid-template-columns:1fr 1fr}}
+  .mi{background:#0f1730;border:1px solid var(--line);border-radius:9px;padding:8px 10px}
+  .mi .k{font-size:9.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--gray)}
+  .mi .v{font-size:12px;margin-top:2px;word-break:break-all}
+  .empty{color:var(--muted);font-size:13px;padding:26px;text-align:center}
+  audio{width:100%;margin-top:4px}
+  .modalwrap{position:fixed;inset:0;background:rgba(4,7,16,.72);backdrop-filter:blur(4px);display:none;
+             place-items:center;z-index:60;padding:18px}
+  .modalwrap.show{display:grid}
+  .modal{background:var(--panel);border:1px solid var(--line);border-radius:16px;width:min(480px,100%);padding:20px}
+  .modal h2{margin:0 0 4px;font-size:18px}
+  .modal .sub{font-size:12px;color:var(--muted);margin-bottom:14px}
+  .field{margin-bottom:10px}
+  .field label{display:block;font-size:11px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+  .modal .actions{margin-top:16px}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#101a33;border:1px solid var(--line);
+         border-radius:12px;padding:11px 16px;font-size:13px;z-index:80;display:none;max-width:min(680px,92vw);
+         box-shadow:0 14px 40px rgba(0,0,0,.5)}
+  .toast.show{display:block}
+  .toast.err{border-color:rgba(242,109,109,.6)}
+  .toast.ok{border-color:rgba(49,196,141,.6)}
+  .toast .hint{color:var(--muted);font-size:12px;margin-top:5px;line-height:1.4}
+  .live{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--warn)}
+  .live i{width:7px;height:7px;border-radius:50%;background:var(--warn);animation:pulse 1.2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">A</div>
+  <div>
+    <h1>Aangan Capital — LAP Call Operations</h1>
+    <div class="sub">Every call, customer, transcript &amp; eligibility decision in one place</div>
+  </div>
+  <nav>
+    <a class="on" href="/dashboard">Overview</a>
+    <a href="/">Studio</a>
+    <a href="/docs" target="_blank">API</a>
+  </nav>
+  <div class="spacer"></div>
+  <button class="btn" onclick="openNew()">＋ New call</button>
+</header>
+
+<main>
+  <section class="kpis" id="kpis"></section>
+
+  <div class="layout">
+    <section class="panel">
+      <div class="filters">
+        <input class="full" id="q" placeholder="Search name, phone or reason…" oninput="loadCalls()" />
+        <select id="fStatus" onchange="loadCalls()">
+          <option value="">All statuses</option>
+          <option value="in_progress">In progress</option>
+          <option value="completed">Completed</option>
+        </select>
+        <select id="fOutcome" onchange="loadCalls()">
+          <option value="">All outcomes</option>
+          <option value="qualified">Qualified</option>
+          <option value="disqualified">Disqualified</option>
+          <option value="transfer">Transfer</option>
+          <option value="closed">Closed</option>
+        </select>
+        <select id="fLang" onchange="loadCalls()">
+          <option value="">All languages</option>
+          <option value="English">English</option>
+          <option value="Hindi">Hindi</option>
+        </select>
+        <select id="fChannel" onchange="loadCalls()">
+          <option value="">All channels</option>
+          <option value="web">Web call</option>
+          <option value="phone">Phone</option>
+          <option value="studio">Studio</option>
+          <option value="scenario">Scenario</option>
+        </select>
+      </div>
+      <div class="list" id="callList"><div class="empty">Loading calls…</div></div>
+    </section>
+
+    <section class="panel detail" id="detail">
+      <div class="empty">Select a call to see the full transcript, slots and decision.</div>
+    </section>
+  </div>
+</main>
+
+<div class="modalwrap" id="newModal">
+  <div class="modal">
+    <h2>Start a new call</h2>
+    <div class="sub">Browser call is free (Bolna WebRTC). Phone call dials your number and uses Bolna credits.</div>
+    <div class="field"><label>Customer name</label><input id="nName" value="Rahul" /></div>
+    <div class="field"><label>Phone (optional)</label><input id="nPhone" placeholder="+919876543210" /></div>
+    <div class="field"><label>Language</label>
+      <select id="nLang"><option>English</option><option>Hindi</option></select></div>
+    <div class="field"><label>City (optional)</label><input id="nCity" placeholder="Pune" /></div>
+    <div class="actions">
+      <button class="btn" onclick="startWebFromModal()">🎙 Browser call (free)</button>
+      <button class="btn ghost" onclick="startPhoneFromModal()">📞 Phone call (credits)</button>
+      <button class="btn ghost" onclick="location.href='/'">Open Studio</button>
+      <button class="btn ghost" onclick="closeNew()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/gh/bolna-ai/web-call@v3.0.1/dist/bolna-web-call.min.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const POINTS = [
+  ["property_type", "Property type"],
+  ["ownership", "Ownership"],
+  ["documents", "Original documents"],
+  ["loan_amount", "Loan amount ≤ ₹75L"],
+  ["occupation_income", "Occupation + income mode"],
+  ["market_value", "Market value"],
+  ["tenure", "Tenure 3–15 yrs"],
+];
+let current = null;
+let webCall = null;
+
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => (
+  {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function money(v){
+  if(v == null) return "—";
+  if(v === "unknown") return "unknown";
+  if(typeof v !== "number") return String(v);
+  if(v >= 1e7) return "₹" + (v/1e7).toFixed(2).replace(/\.00$/,"") + " Cr";
+  if(v >= 1e5) return "₹" + (v/1e5).toFixed(2).replace(/\.00$/,"") + " L";
+  return "₹" + v.toLocaleString("en-IN");
+}
+function pretty(slot, v){
+  if(v == null) return "—";
+  if(slot === "loan_amount" || slot === "market_value") return money(v);
+  if(slot === "tenure") return v + " yrs";
+  return String(v).replaceAll("_"," ");
+}
+function dur(sec){
+  sec = Number(sec || 0);
+  if(!sec) return "0s";
+  const m = Math.floor(sec/60), s = sec % 60;
+  return m ? `${m}m ${s}s` : `${s}s`;
+}
+function when(t){ return t ? String(t).slice(0,16).replace("T"," ") : "—"; }
+
+function toast(msg, kind, hint){
+  const t = $("toast");
+  t.className = "toast show " + (kind || "");
+  t.innerHTML = `<div>${esc(msg)}</div>` + (hint ? `<div class="hint">${esc(hint)}</div>` : "");
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.className = "toast", 6000);
+}
+
+// ------------------------------------------------------------------ KPIs
+async function loadStats(){
+  try{
+    const s = await fetch("/api/stats").then(r => r.json());
+    const cards = [
+      ["", s.calls, "Total calls"],
+      ["q", s.qualified, "Qualified"],
+      ["d", s.disqualified, "Disqualified"],
+      ["t", s.transfer, "Transfer"],
+      ["c", s.closed, "Closed"],
+      ["w", dur(s.avg_duration), "Avg duration"],
+      ["", s.recordings, "Recordings"],
+    ];
+    $("kpis").innerHTML = cards.map(([cls, n, l]) =>
+      `<div class="kpi ${cls}"><div class="n">${esc(n)}</div><div class="l">${esc(l)}</div></div>`
+    ).join("");
+  }catch(e){ /* leave */ }
+}
+
+// ------------------------------------------------------------------ list
+async function loadCalls(){
+  const params = new URLSearchParams();
+  const q = $("q").value.trim();
+  if(q) params.set("q", q);
+  if($("fStatus").value) params.set("status", $("fStatus").value);
+  if($("fOutcome").value) params.set("outcome", $("fOutcome").value);
+  if($("fLang").value) params.set("language", $("fLang").value);
+  if($("fChannel").value) params.set("channel", $("fChannel").value);
+  const r = await fetch("/api/calls?" + params.toString()).then(r => r.json());
+  const rows = r.calls || [];
+  if(!rows.length){
+    $("callList").innerHTML = `<div class="empty">No calls match these filters.</div>`;
+    return;
+  }
+  $("callList").innerHTML = rows.map(c => {
+    const out = c.outcome || "in_progress";
+    return `<div class="callrow ${c.id === current ? "sel" : ""}" onclick="openDetail(${c.id})">
+      <div class="cr-top"><b>${esc(c.customer_name)}</b>
+        <span class="pill ${esc(out)}">${esc(out.replaceAll("_"," "))}</span></div>
+      <div class="cr-sub">${esc(c.language)} · ${esc(c.channel)}
+        ${c.reason_code ? " · " + esc(c.reason_code) : ""}</div>
+      <div class="cr-meta"><span>${esc(when(c.started_at))}</span>
+        <span>${c.has_transcript ? "📝 " : ""}${dur(c.duration)}</span></div>
+    </div>`;
+  }).join("");
+}
+
+// ------------------------------------------------------------------ detail
+function parseTranscript(text){
+  return String(text || "").split("\n").filter(Boolean).map(line => {
+    const m = line.match(/^(agent|customer|system|assistant|user):\s*(.*)$/i);
+    if(!m) return {role:"system", text:line};
+    let role = m[1].toLowerCase();
+    if(role === "assistant") role = "agent";
+    if(role === "user") role = "customer";
+    return {role, text:m[2]};
+  });
+}
+
+async function openDetail(id){
+  current = id;
+  document.querySelectorAll(".callrow").forEach(el => el.classList.remove("sel"));
+  const r = await fetch("/api/calls/" + id);
+  if(!r.ok){ toast("Could not load call", "err"); return; }
+  const c = await r.json();
+  renderDetail(c);
+  loadCalls();
+}
+
+function renderDetail(c){
+  const s = c.slots || {};
+  const d = c.decision || {};
+  const vals = s.values || {};
+  const done = s.points || {};
+  const out = c.outcome || "in_progress";
+  const turns = (c.turns && c.turns.length) ? c.turns : parseTranscript(c.transcript);
+  const pct = Math.round((s.answered_points || 0) / 7 * 100);
+
+  const pointRows = POINTS.map(([key, label]) => {
+    const ok = !!done[key];
+    let val = "—";
+    if(key === "occupation_income"){
+      const a = pretty("occupation", vals.occupation), b = pretty("income_mode", vals.income_mode);
+      val = (a === "—" && b === "—") ? "—" : (a + (b === "—" ? "" : " · " + b));
+    }else{
+      val = pretty(key, vals[key]);
+    }
+    return `<div class="pt ${ok ? "done" : ""}"><div class="dot">✓</div>
+      <div class="nm">${esc(label)}</div><div class="vl">${esc(val)}</div></div>`;
+  }).join("");
+
+  const chat = turns.length ? turns.map(t => {
+    const role = t.role === "customer" ? "customer" : (t.role === "agent" ? "agent" : "system");
+    return `<div class="msg ${role}">${esc(t.text)}</div>`;
+  }).join("") : `<div class="empty">No transcript captured yet.</div>`;
+
+  const flags = Object.entries(s.flags || {}).filter(([, v]) => v).map(([k]) => k);
+  const recording = c.recording_url
+    ? `<audio controls src="${esc(c.recording_url)}"></audio>`
+    : `<div class="empty" style="padding:10px">No recording yet.</div>`;
+
+  $("detail").innerHTML = `
+    <div class="dhead">
+      <div class="who">
+        <h2>${esc(c.customer_name)}</h2>
+        <div class="meta">
+          ${esc(c.phone || "no phone")} · ${esc(c.language)} · ${esc(c.channel)}
+          ${c.live ? '<span class="live"><i></i> live</span>' : ""}<br>
+          Call #${c.id} · started ${esc(when(c.started_at))} · ${dur(c.duration)}
+        </div>
+        <div class="actions">
+          <button class="btn small" onclick="startWebCall({call_id:${c.id}})">🎙 Browser call (free)</button>
+          <button class="btn ghost small" onclick="phoneCall(${c.id}, ${JSON.stringify(c.phone || "")})">📞 Phone call</button>
+          <button class="btn ghost small" onclick="refreshCall(${c.id})">↻ Refresh from Bolna</button>
+          <a class="btn ghost small" href="/">Open Studio</a>
+        </div>
+      </div>
+      <span class="pill ${esc(out)}" style="font-size:11px;padding:4px 10px">${esc(out.replaceAll("_"," "))}</span>
+    </div>
+    <div class="body">
+      <div class="banner b-${esc(out)}">
+        <div class="status">${esc((d.status || out).replaceAll("_"," "))}</div>
+        <div class="msg">${esc(d.message || "—")}</div>
+        ${d.reason_code ? `<div class="code">${esc(d.reason_code)} · next: ${esc(d.next_slot || "—")}</div>` : ""}
+      </div>
+
+      <div>
+        <h3>7-point eligibility · ${s.answered_points || 0}/7</h3>
+        <div class="points">${pointRows}</div>
+        <div class="progress"><i style="width:${pct}%"></i></div>
+        ${flags.length ? `<div style="margin-top:9px;display:flex;gap:6px;flex-wrap:wrap">
+          ${flags.map(f => `<span class="badge">${esc(f)}</span>`).join("")}</div>` : ""}
+      </div>
+
+      <div>
+        <h3>Transcript · ${turns.length} turns</h3>
+        <div class="chat">${chat}</div>
+      </div>
+
+      <div>
+        <h3>Recording</h3>
+        ${recording}
+      </div>
+
+      <div>
+        <h3>Call metadata</h3>
+        <div class="metaGrid">
+          <div class="mi"><div class="k">Call ID</div><div class="v">${c.id}</div></div>
+          <div class="mi"><div class="k">Provider ID</div><div class="v">${esc(c.provider_call_id || "—")}</div></div>
+          <div class="mi"><div class="k">Status</div><div class="v">${esc(c.status)}</div></div>
+          <div class="mi"><div class="k">Started</div><div class="v">${esc(when(c.started_at))}</div></div>
+          <div class="mi"><div class="k">Ended</div><div class="v">${esc(when(c.ended_at))}</div></div>
+          <div class="mi"><div class="k">Duration</div><div class="v">${dur(c.duration)}</div></div>
+          <div class="mi"><div class="k">Language</div><div class="v">${esc(c.language)}</div></div>
+          <div class="mi"><div class="k">Channel</div><div class="v">${esc(c.channel)}</div></div>
+          <div class="mi"><div class="k">Cost</div><div class="v">${c.cost ? "₹" + Number(c.cost).toFixed(2) : "—"}</div></div>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ------------------------------------------------------------------ actions
+async function phoneCall(id, phone){
+  if(!phone){
+    phone = prompt("Enter phone number (E.164, e.g. +919876543210):");
+    if(!phone) return;
+  }
+  if(!confirm("Place a real phone call to " + phone + "? This uses Bolna wallet credits.")) return;
+  toast("Placing phone call…");
+  const r = await fetch(`/api/calls/${id}/phone-call`, {
+    method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({phone})
+  });
+  const d = await r.json();
+  if(d.ok){ toast("Call placed. Bolna is dialing now.", "ok"); loadCalls(); openDetail(id); }
+  else toast("Phone call failed: " + (d.error || "unknown"), "err", d.hint || "");
+}
+
+async function refreshCall(id){
+  toast("Fetching latest call data from Bolna…");
+  const r = await fetch(`/api/calls/${id}/refresh`, {method:"POST"});
+  const d = await r.json();
+  if(d.ok){ toast("Call data refreshed.", "ok"); openDetail(id); loadStats(); }
+  else toast("Refresh failed: " + (d.error || "unknown"), "err");
+}
+
+async function startWebCall(payload){
+  if(webCall){ try{ await webCall.stop(); }catch(e){} webCall = null; }
+  if(!window.BolnaWebCall){
+    toast("Web Call SDK not loaded", "err",
+      "The Bolna Web Call SDK is in beta and must be enabled on your account. Use the Studio or a phone call meanwhile.");
+    return;
+  }
+  toast("Requesting a free Web Call session…");
+  let res;
+  try{
+    const r = await fetch("/api/bolna/session", {
+      method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload)
+    });
+    res = await r.json();
+  }catch(e){
+    toast("Could not reach the server.", "err"); return;
+  }
+  if(!res.ok){
+    toast("Web call unavailable: " + (res.error || "unknown"), "err", res.hint || "");
+    return;
+  }
+  const callId = res.call_id;
+  try{
+    webCall = new BolnaWebCall({ session: res.session });
+    webCall.on("state-change", (st) => toast("Browser call: " + st));
+    webCall.on("call-start", async () => {
+      toast("Connected — speak now. The agent is listening.", "ok");
+      try{
+        const runId = webCall.getRunId && webCall.getRunId();
+        if(runId){
+          await fetch(`/api/calls/${callId}/provider`, {
+            method:"POST", headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({provider_call_id: runId})
+          });
+        }
+      }catch(e){}
+      openDetail(callId);
+    });
+    webCall.on("call-end", async () => {
+      toast("Call ended. Saving transcript…");
+      try{
+        await fetch(`/api/calls/${callId}/end`, {method:"POST"});
+        await fetch(`/api/calls/${callId}/refresh`, {method:"POST"});
+      }catch(e){}
+      loadCalls(); loadStats(); openDetail(callId);
+    });
+    webCall.on("error", (e) => toast("Web call error: " + ((e && (e.code||e.message)) || e), "err"));
+    await webCall.start();
+  }catch(e){
+    toast("Could not start browser call: " + (e && e.message || e), "err",
+      "The Web Call SDK may not be enabled on your Bolna account. Use Studio or phone.");
+  }
+}
+
+// ------------------------------------------------------------------ new call
+function openNew(){ $("newModal").classList.add("show"); }
+function closeNew(){ $("newModal").classList.remove("show"); }
+function startWebFromModal(){
+  const payload = {
+    name: $("nName").value.trim() || "Customer",
+    phone: $("nPhone").value.trim() || null,
+    language: $("nLang").value,
+    city: $("nCity").value.trim() || null,
+  };
+  closeNew();
+  startWebCall(payload);
+}
+
+async function startPhoneFromModal(){
+  const phone = $("nPhone").value.trim();
+  if(!phone){
+    toast("Enter a phone number (E.164, e.g. +919876543210) for a phone call.", "err");
+    return;
+  }
+  if(!confirm("Place a real phone call to " + phone + "? This uses Bolna wallet credits.")) return;
+  const payload = {
+    name: $("nName").value.trim() || "Customer",
+    phone,
+    language: $("nLang").value,
+    city: $("nCity").value.trim() || null,
+  };
+  closeNew();
+  toast("Placing phone call…");
+  try{
+    const r = await fetch("/api/calls/phone-start", {
+      method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload)
+    });
+    const d = await r.json();
+    if(d.ok){
+      toast("Dialing " + phone + " now — answer your phone.", "ok");
+      loadCalls(); loadStats(); openDetail(d.call_id);
+    }else{
+      toast("Phone call failed: " + (d.error || "unknown"), "err", d.hint || "");
+    }
+  }catch(e){
+    toast("Could not place the call: " + (e && e.message || e), "err");
+  }
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
+  await loadStats();
+  await loadCalls();
+  const first = document.querySelector(".callrow");
+  if(first){ /* leave selection to the user */ }
+});
+setInterval(loadStats, 30000);
+</script>
+</body>
+</html>
