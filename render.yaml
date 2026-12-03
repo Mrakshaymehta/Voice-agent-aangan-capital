@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: aangan-lap-voice-agent
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.6
+      - key: SARVAM_API_KEY
+        sync: false
+      - key: BOLNA_API_KEY
+        sync: false
+      - key: BOLNA_AGENT_ID_HI
+        sync: false
+      - key: BOLNA_AGENT_ID_EN
+        sync: false
+      - key: BOLNA_LLM_PROVIDER
+        value: openai
+      - key: BOLNA_LLM_MODEL
+        value: gpt-4o-mini
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: SEED_DEMO
+        value: "0"

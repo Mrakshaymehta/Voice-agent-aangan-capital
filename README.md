@@ -16,6 +16,17 @@ offline test harness, and the post-call dashboard replay.
 - **Prompt changelog:** [`PROMPT_CHANGELOG.md`](PROMPT_CHANGELOG.md)
 - **Human note:** [`HUMAN_NOTE.md`](HUMAN_NOTE.md)
 
+## Live demo
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Mrakshaymehta/Voice-agent-aangan-capital)
+
+- Dashboard: `https://<your-service>.onrender.com/dashboard`
+- Studio: `https://<your-service>.onrender.com/`
+
+Replace the placeholders with the Render URL after the first deploy. The free
+plan spins down when idle and uses ephemeral storage, so the call log resets on
+restart; use a persistent disk or external database for long-term history.
+
 ---
 
 ## Contents
@@ -25,7 +36,6 @@ offline test harness, and the post-call dashboard replay.
 - [Repository architecture](#repository-architecture)
 - [Quickstart](#quickstart)
 - [Live voice setup (Bolna + Sarvam)](#live-voice-setup-bolna--sarvam)
-- [Making it public](#making-it-public)
 - [Call operations dashboard](#call-operations-dashboard)
 - [Configuration](#configuration)
 - [HTTP API](#http-api)
@@ -134,6 +144,7 @@ Key behaviours:
 ├── PROMPT_CHANGELOG.md
 ├── HUMAN_NOTE.md
 ├── requirements.txt
+├── render.yaml
 ├── setup.sh
 └── start.sh
 ```
@@ -259,24 +270,6 @@ Bolna hosts the call recording at `telephony_data.recording_url` (public MP3).
 The dashboard's **Refresh from Bolna** pulls the transcript, recording URL,
 duration, and cost, then replays the transcript through the engine to rebuild the
 7-point panel and decision.
-
----
-
-## Making it public
-
-The app is a long-running FastAPI service with a local SQLite call log. That
-shape matters when choosing a host.
-
-| Option | Works? | Notes |
-|---|---|---|
-| **Cloudflare Tunnel / ngrok** | **Yes — fastest** | `cloudflared tunnel --url http://localhost:8000` exposes the local dashboard while your machine runs. Best for the submission window. |
-| **Render / Fly.io / Railway** | **Yes — recommended for a persistent deploy** | Python web service; attach a persistent disk for SQLite (or switch to Postgres). |
-| **Vercel** | Possible, not recommended as-is | Vercel runs Python as serverless functions. The WebRTC browser call can work because the mic connects directly to Bolna, but SQLite writes are ephemeral and the call log will not persist across invocations. You would need an external DB (Turso/Postgres) and a `vercel.json` entrypoint. |
-| **GitHub Pages** | No | Static hosting only; cannot run FastAPI or mint Bolna sessions. |
-
-For the assignment, the simplest reliable public link is a **Cloudflare Tunnel**
-to `/dashboard`. If you want a permanent URL, deploy to Render/Fly/Railway with a
-persistent disk and set `PUBLIC_BASE_URL` to the deployed URL.
 
 ---
 
