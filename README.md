@@ -20,17 +20,18 @@ offline test harness, and the post-call dashboard replay.
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Mrakshaymehta/Voice-agent-aangan-capital)
 
-- Dashboard: `https://<your-service>.onrender.com/dashboard`
-- Studio: `https://<your-service>.onrender.com/`
+- **Dashboard:** https://aangan-lap-voice-agent.onrender.com/dashboard
+- **Studio:** https://aangan-lap-voice-agent.onrender.com/
 
-Replace the placeholders with the Render URL after the first deploy. The free
-plan spins down when idle and uses ephemeral storage, so the call log resets on
-restart; use a persistent disk or external database for long-term history.
+The app is deployed on Render's free plan, so it may take 30–60 seconds to wake
+after inactivity. The SQLite call log is ephemeral and resets on restart; attach
+a persistent disk or use an external database if you need long-term history.
 
 ---
 
 ## Contents
 
+- [Live demo](#live-demo)
 - [What it does](#what-it-does)
 - [The 7 points and rules](#the-7-points-and-rules)
 - [Repository architecture](#repository-architecture)
@@ -252,17 +253,21 @@ python scripts/make_call.py --to +919876543210 --language Hindi --name Rahul
 
 Or use **📞 Phone call** from the dashboard. This spends Bolna wallet credits.
 
-### 5. Public link for judges
+### 5. Public link
 
-Expose the local dashboard with a tunnel:
+The app is deployed on Render:
+
+- Dashboard: https://aangan-lap-voice-agent.onrender.com/dashboard
+- Studio: https://aangan-lap-voice-agent.onrender.com/
+
+For local development, you can also expose the local server with a tunnel:
 
 ```bash
 cloudflared tunnel --url http://localhost:8000
 # or: ngrok http 8000
 ```
 
-Use the public `/dashboard` URL as the live web-call link. For live tool
-webhooks, set `PUBLIC_BASE_URL` to the tunnel URL.
+For live tool webhooks, set `PUBLIC_BASE_URL` to the deployed URL.
 
 ### 6. Recordings and transcripts
 
@@ -371,7 +376,8 @@ offline pass is meaningful evidence.
 | Prompt changelog | [`PROMPT_CHANGELOG.md`](PROMPT_CHANGELOG.md) |
 | Human note (one page) | [`HUMAN_NOTE.md`](HUMAN_NOTE.md) |
 | Bolna agent configs | `bolna_agent_config.json`, `bolna_agent_config_en.json` |
-| Dashboard evidence | `/dashboard` (public via a tunnel) |
+| Live dashboard | https://aangan-lap-voice-agent.onrender.com/dashboard |
+| Live Studio | https://aangan-lap-voice-agent.onrender.com/ |
 
 For the submission form, add the public recording/transcript links for:
 
@@ -380,7 +386,7 @@ For the submission form, add the public recording/transcript links for:
 - Disqualification example
 - Transfer example
 - Edge/STT example
-- Public live agent / web-call link
+- Public live agent / web-call link: https://aangan-lap-voice-agent.onrender.com/
 
 ---
 

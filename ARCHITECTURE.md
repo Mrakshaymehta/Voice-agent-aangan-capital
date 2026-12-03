@@ -240,9 +240,12 @@ records. `scripts/seed_demo.py` can load six demo calls for screenshots.
 - `./setup.sh` installs dependencies; `./start.sh` runs the FastAPI server.
 - `scripts/create_bolna_agent.py --language Hindi|English` creates the Bolna
   agents and writes their IDs to `.env`.
-- Optional live tools: expose the server with a tunnel
-  (`cloudflared tunnel --url http://localhost:8000`), set `PUBLIC_BASE_URL`, and
-  attach the tool webhook in Bolna.
+- Optional live tools: set `PUBLIC_BASE_URL` to the deployed URL and attach the
+  tool webhook in Bolna. For local development, expose the server with a tunnel
+  (`cloudflared tunnel --url http://localhost:8000`).
+
+The app is deployed on Render at
+https://aangan-lap-voice-agent.onrender.com/dashboard.
 
 See the README for the full quickstart.
 
